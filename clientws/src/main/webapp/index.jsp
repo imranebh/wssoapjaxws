@@ -1,6 +1,7 @@
-o<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="proxy.BanqueService" %>
 <%@ page import="proxy.BanqueWS" %>
+<%@ page import="proxy.Compte" %>
 <%@ page import="java.util.List" %>
 
 <!DOCTYPE html>
@@ -11,7 +12,7 @@ o<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="U
 </head>
 <body>
     <div class="container">
-        <h1>🏦 Banque Web Service Client</h1>
+        <h1> Banque Web Service Client</h1>
         
         <!-- Currency Conversion Section -->
         <div class="section">
@@ -53,7 +54,7 @@ o<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="U
         
         <!-- Account Balance Section -->
         <div class="section">
-            <h2>💰 Consulter le Solde d'un Compte</h2>
+            <h2>Consulter le Solde d'un Compte</h2>
             <form method="post" action="">
                 <div class="form-group">
                     <label for="compteId">Numéro de Compte :</label>
@@ -68,7 +69,8 @@ o<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="U
                         try {
                             int compteId = Integer.parseInt(compteIdStr);
                             BanqueService proxy = new BanqueWS().getBanqueServicePort();
-                            double solde = proxy.consulterCompte(compteId);
+                            Compte compte = proxy.consulterCompte(compteId);
+                            double solde = (compte != null) ? compte.getSolde() : 0.0;
                 %>
                             <div class="result">
                                 <h3>Solde du Compte :</h3>
@@ -97,7 +99,7 @@ o<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="U
         
         <!-- List All Accounts Section -->
         <div class="section">
-            <h2>📋 Lister Tous les Comptes</h2>
+            <h2>Lister Tous les Comptes</h2>
             <form method="post" action="">
                 <button type="submit" name="action" value="list">Afficher les Comptes</button>
                 
@@ -105,8 +107,8 @@ o<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="U
                     if ("list".equals(action)) {
                         try {
                             BanqueService proxy = new BanqueWS().getBanqueServicePort();
-                            List<?> comptes = proxy.listComptes();
-                            
+                            List<Compte> comptes = proxy.listComptes();
+
                             if (comptes != null && !comptes.isEmpty()) {
                 %>
                                 <div class="result">
@@ -114,15 +116,17 @@ o<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="U
                                     <div class="table-container">
                                         <table>
                                             <tr>
-                                                <th>Compte #</th>
-                                                <th>Détails</th>
+                                                <th>Code</th>
+                                                <th>Date de Création</th>
+                                                <th>Solde (DH)</th>
                                             </tr>
                 <%
-                                        for (Object compte : comptes) {
+                                        for (Compte compte : comptes) {
                 %>
                                             <tr>
-                                                <td><%= compte.toString().split(":")[0] %></td>
-                                                <td><%= compte.toString() %></td>
+                                                <td><%= compte.getCode() %></td>
+                                                <td><%= compte.getDateCreation() != null ? compte.getDateCreation() : "N/A" %></td>
+                                                <td><%= String.format("%.2f", compte.getSolde()) %></td>
                                             </tr>
                 <%
                                         }
